@@ -25,7 +25,7 @@ export const UnifiedDiffView: React.FC<UnifiedDiffViewProps> = ({
               return (
                 <mark
                   key={idx}
-                  className="bg-rose-200/90 dark:bg-rose-900/80 text-rose-950 dark:text-rose-100 rounded-xs px-0.5 font-bold inline-block"
+                  className="bg-rose-500/25 text-rose-800 dark:text-rose-200 rounded-xs px-0.5 inline-block"
                 >
                   {chunk.text}
                 </mark>
@@ -35,7 +35,7 @@ export const UnifiedDiffView: React.FC<UnifiedDiffViewProps> = ({
               return (
                 <mark
                   key={idx}
-                  className="bg-emerald-200/90 dark:bg-emerald-900/80 text-emerald-950 dark:text-emerald-100 rounded-xs px-0.5 font-bold inline-block"
+                  className="bg-emerald-500/25 text-emerald-800 dark:text-emerald-200 rounded-xs px-0.5 inline-block"
                 >
                   {chunk.text}
                 </mark>
@@ -53,17 +53,14 @@ export const UnifiedDiffView: React.FC<UnifiedDiffViewProps> = ({
   return (
     <div
       id="unified-diff-container"
-      className={`bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 shadow-xs overflow-hidden flex flex-col transition-colors ${
+      className={`bg-white dark:bg-zinc-900 rounded-sm border border-zinc-300 dark:border-zinc-800 overflow-hidden flex flex-col transition-colors ${
         isFullscreen ? 'flex-1 h-full min-h-0' : ''
       }`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-neutral-50 dark:bg-neutral-850/70 border-b border-neutral-200 dark:border-neutral-800 select-none text-xs font-semibold">
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-neutral-500" />
-          <span className="text-neutral-800 dark:text-neutral-200">Unified Diff View</span>
-        </div>
-        <div className="flex items-center gap-4 text-[11px] font-mono">
+      <div className="flex items-center justify-between px-2.5 py-1 bg-zinc-50 dark:bg-zinc-850 border-b border-zinc-300 dark:border-zinc-800 select-none text-xs font-mono">
+        <span className="font-semibold text-zinc-700 dark:text-zinc-300">Unified Diff</span>
+        <div className="flex items-center gap-3 text-[11px]">
           <span className="text-rose-600 dark:text-rose-400 font-medium">- Deletions</span>
           <span className="text-emerald-600 dark:text-emerald-400 font-medium">+ Additions</span>
         </div>
@@ -73,8 +70,8 @@ export const UnifiedDiffView: React.FC<UnifiedDiffViewProps> = ({
       <div
         id="unified-diff-scroll"
         className={`${
-          isFullscreen ? 'h-full min-h-0' : 'max-h-[600px]'
-        } overflow-y-auto overflow-x-auto font-mono text-xs sm:text-[13px] leading-6`}
+          isFullscreen ? 'h-full min-h-0' : 'max-h-[580px]'
+        } overflow-y-auto overflow-x-auto font-mono text-[12px] leading-5`}
         tabIndex={0}
       >
         <div className="min-w-full inline-block">
@@ -85,32 +82,32 @@ export const UnifiedDiffView: React.FC<UnifiedDiffViewProps> = ({
             return (
               <div
                 key={line.id}
-                className={`flex items-start min-h-[24px] border-b border-neutral-100/80 dark:border-neutral-800/40 transition-colors ${
+                className={`flex items-start min-h-[20px] transition-colors ${
                   isAdded
-                    ? 'bg-emerald-100 text-emerald-900 border-l-4 border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-200 dark:border-emerald-500 font-medium'
+                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
                     : isRemoved
-                    ? 'bg-rose-100 text-rose-900 border-l-4 border-rose-500 dark:bg-rose-950/60 dark:text-rose-200 dark:border-rose-500 font-medium'
-                    : 'bg-transparent text-neutral-700 dark:text-neutral-300'
+                    ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                    : 'text-zinc-800 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-850/50'
                 }`}
               >
                 {/* Old Line Number */}
-                <span className="w-12 shrink-0 py-0.5 px-2 text-right text-[11px] text-neutral-400 dark:text-neutral-500 select-none border-r border-neutral-200/50 dark:border-neutral-800/50 bg-neutral-50/50 dark:bg-neutral-900/50">
+                <span className="w-10 shrink-0 py-0 px-1 text-right text-[11px] text-zinc-400 dark:text-zinc-500 select-none border-r border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/60">
                   {line.oldLineNum ?? ''}
                 </span>
 
                 {/* New Line Number */}
-                <span className="w-12 shrink-0 py-0.5 px-2 text-right text-[11px] text-neutral-400 dark:text-neutral-500 select-none border-r border-neutral-200/50 dark:border-neutral-800/50 bg-neutral-50/50 dark:bg-neutral-900/50">
+                <span className="w-10 shrink-0 py-0 px-1 text-right text-[11px] text-zinc-400 dark:text-zinc-500 select-none border-r border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900/60">
                   {line.newLineNum ?? ''}
                 </span>
 
                 {/* Marker */}
                 <span
-                  className={`w-7 shrink-0 py-0.5 text-center font-bold select-none ${
+                  className={`w-5 shrink-0 text-center select-none text-[11px] font-semibold ${
                     isAdded
                       ? 'text-emerald-600 dark:text-emerald-400'
                       : isRemoved
                       ? 'text-rose-600 dark:text-rose-400'
-                      : 'text-neutral-400'
+                      : 'text-zinc-400'
                   }`}
                 >
                   {isAdded ? '+' : isRemoved ? '-' : ' '}
@@ -118,9 +115,9 @@ export const UnifiedDiffView: React.FC<UnifiedDiffViewProps> = ({
 
                 {/* Line Content */}
                 <div
-                  className={`py-0.5 px-2 flex-1 ${
+                  className={`py-0 px-1.5 flex-1 ${
                     wordWrap ? 'whitespace-pre-wrap break-all' : 'whitespace-pre'
-                  } ${isRemoved ? 'line-through decoration-rose-400/60 dark:decoration-rose-600/70' : ''}`}
+                  }`}
                 >
                   {renderContent(line.content, line.words)}
                 </div>

@@ -61,30 +61,27 @@ const SingleBox: React.FC<SingleBoxProps> = ({
   const dragCounter = useRef(0);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Show auto-dismissing toast
+  // Auto-dismissing error/alert
   const showToast = useCallback((msg: string) => {
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
     setToastMessage(msg);
     toastTimeoutRef.current = setTimeout(() => {
       setToastMessage(null);
-    }, 4000);
+    }, 3500);
   }, []);
 
-  // Compute text statistics
+  // Line & Character stats
   const lineCount = value.length === 0 ? 0 : value.split(/\r\n|\r|\n/).length;
   const charCount = value.length;
-  const wordCount = value.trim() ? value.trim().split(/\s+/).length : 0;
 
   const handleCopy = () => {
     if (!value) return;
     navigator.clipboard.writeText(value);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    setTimeout(() => setCopied(false), 1500);
   };
 
-  // Process a loaded file (dragged or picked)
   const processFile = async (file: File) => {
-    // 1. Validation check
     const validation = validateTextFile(file);
     if (!validation.valid) {
       showToast(validation.errorMessage || 'Only text and code files are supported');
@@ -93,8 +90,6 @@ const SingleBox: React.FC<SingleBoxProps> = ({
 
     try {
       const rawText = await readFileAsText(file);
-
-      // 2. Check if valid JSON for auto-formatting
       const jsonCheck = tryFormatJson(rawText);
       const finalText = jsonCheck.isJson ? jsonCheck.formatted : rawText;
 
@@ -107,14 +102,13 @@ const SingleBox: React.FC<SingleBoxProps> = ({
       });
 
       if (jsonCheck.isJson) {
-        showToast(`Loaded ${file.name} (Auto-formatted JSON with 2-space indentation)`);
+        showToast(`Auto-formatted JSON: ${file.name}`);
       }
     } catch {
-      showToast('Error reading file content. Please try again.');
+      showToast('Failed to read file contents');
     }
   };
 
-  // Drag event handlers with counter to prevent flickering on nested children
   const handleDragEnter = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -151,19 +145,13 @@ const SingleBox: React.FC<SingleBoxProps> = ({
     }
   };
 
-  // Remove file pill badge
-  const handleRemoveFile = () => {
-    onFileChange(null);
-  };
-
-  // Format JSON button if text is valid JSON
   const handleFormatJson = () => {
     const jsonCheck = tryFormatJson(value);
     if (jsonCheck.isJson) {
       onChange(jsonCheck.formatted);
-      showToast('Formatted JSON with 2-space indentation');
+      showToast('Formatted JSON (2 spaces)');
     } else {
-      showToast('Text is not valid JSON');
+      showToast('Not valid JSON');
     }
   };
 
@@ -172,31 +160,29 @@ const SingleBox: React.FC<SingleBoxProps> = ({
   return (
     <div
       id={`${id}-wrapper`}
-      className={`relative flex flex-col flex-1 bg-white dark:bg-neutral-900 rounded-xl border transition-all duration-200 shadow-xs overflow-hidden ${
+      className={`relative flex flex-col flex-1 bg-white dark:bg-zinc-900 rounded-sm border transition-colors overflow-hidden ${
         isDragging
-          ? 'ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50/20 dark:bg-emerald-950/20'
-          : 'border-neutral-200 dark:border-neutral-800'
+          ? 'border-zinc-500 bg-zinc-50 dark:bg-zinc-800'
+          : 'border-zinc-300 dark:border-zinc-800'
       }`}
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      {/* Box Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-neutral-50/90 dark:bg-neutral-850/80 border-b border-neutral-200 dark:border-neutral-800">
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-2">
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${
-                colorBadge === 'rose' ? 'bg-rose-500' : 'bg-emerald-500'
-              }`}
-            />
-            <h2 className="text-xs sm:text-sm font-semibold text-neutral-800 dark:text-neutral-200">
-              {title}
-            </h2>
-          </div>
+      {/* Box Header - 32px height, dense developer UI */}
+      <div className="flex items-center justify-between px-2.5 py-1 bg-zinc-50 dark:bg-zinc-850 border-b border-zinc-300 dark:border-zinc-800 text-xs select-none">
+        <div className="flex items-center gap-2">
+          <span
+            className={`w-2 h-2 rounded-xs ${
+              colorBadge === 'rose' ? 'bg-rose-500' : 'bg-emerald-500'
+            }`}
+          />
+          <span className="font-semibold font-mono text-zinc-800 dark:text-zinc-200">
+            {title}
+          </span>
 
-          {/* Fallback "Upload File" Button next to label */}
+          {/* Upload File button */}
           <input
             type="file"
             ref={fileInputRef}
@@ -213,27 +199,27 @@ const SingleBox: React.FC<SingleBoxProps> = ({
             id={`${id}-upload-file-btn`}
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-neutral-700 dark:text-neutral-200 hover:text-neutral-900 dark:hover:text-white bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700 rounded-md cursor-pointer transition shadow-2xs"
-            title="Upload file from your computer"
+            className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-mono text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700/80 rounded-xs cursor-pointer transition-colors"
+            title="Upload file"
           >
-            <UploadCloud className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
-            <span>Upload File</span>
+            <UploadCloud className="w-3 h-3 text-zinc-500" />
+            <span>Open File</span>
           </button>
         </div>
 
-        {/* Header Action Tools */}
-        <div className="flex items-center gap-1.5">
-          {/* Format JSON quick action */}
+        {/* Action Tools */}
+        <div className="flex items-center gap-1">
+          {/* Format JSON */}
           {isCurrentTextJson && (
             <button
               id={`${id}-format-json-btn`}
               type="button"
               onClick={handleFormatJson}
-              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700 rounded cursor-pointer transition"
-              title="Prettify JSON with 2-space indentation"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-mono text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700/80 rounded-xs cursor-pointer transition-colors"
+              title="Prettify JSON"
             >
-              <Braces className="w-3 h-3 text-amber-500" />
-              <span className="hidden sm:inline">Format JSON</span>
+              <Braces className="w-2.5 h-2.5 text-zinc-500" />
+              <span className="hidden sm:inline">Format</span>
             </button>
           )}
 
@@ -243,17 +229,17 @@ const SingleBox: React.FC<SingleBoxProps> = ({
               id={`${id}-copy-btn`}
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white bg-white dark:bg-neutral-800 hover:bg-neutral-100 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700 rounded cursor-pointer transition"
-              title="Copy text to clipboard"
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-mono text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700/80 rounded-xs cursor-pointer transition-colors"
+              title="Copy"
             >
               {copied ? (
                 <>
-                  <Check className="w-3 h-3 text-emerald-600" />
-                  <span className="text-emerald-600 font-medium">Copied</span>
+                  <Check className="w-2.5 h-2.5 text-emerald-600" />
+                  <span className="text-emerald-600">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3 h-3" />
+                  <Copy className="w-2.5 h-2.5 text-zinc-500" />
                   <span className="hidden sm:inline">Copy</span>
                 </>
               )}
@@ -269,31 +255,31 @@ const SingleBox: React.FC<SingleBoxProps> = ({
                 onClear();
                 onFileChange(null);
               }}
-              className="p-1 text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 rounded transition cursor-pointer"
-              title="Clear this text box"
+              className="p-1 text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-xs cursor-pointer transition-colors"
+              title="Clear input"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3 h-3" />
             </button>
           )}
         </div>
       </div>
 
-      {/* Loaded File Pill Badge */}
+      {/* File Pill Tag */}
       {fileMeta && (
         <div
           id={`${id}-file-pill`}
-          className="px-4 py-1.5 bg-neutral-100/90 dark:bg-neutral-800/90 border-b border-neutral-200 dark:border-neutral-700/60 flex items-center justify-between text-xs"
+          className="px-2.5 py-1 bg-zinc-100 dark:bg-zinc-850 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] font-mono"
         >
-          <div className="flex items-center gap-2 overflow-hidden">
-            <FileCode2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span className="font-semibold text-neutral-800 dark:text-neutral-200 truncate max-w-[180px] sm:max-w-[280px]">
+          <div className="flex items-center gap-1.5 overflow-hidden">
+            <FileCode2 className="w-3 h-3 text-zinc-500 shrink-0" />
+            <span className="font-medium text-zinc-800 dark:text-zinc-200 truncate max-w-[220px]">
               {fileMeta.name}
             </span>
-            <span className="text-neutral-500 dark:text-neutral-400 font-mono text-[11px]">
+            <span className="text-zinc-400 dark:text-zinc-500">
               ({fileMeta.formattedSize})
             </span>
             {fileMeta.isJson && (
-              <span className="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold tracking-wider uppercase">
+              <span className="px-1 py-0.2 rounded-xs bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10px] uppercase">
                 JSON
               </span>
             )}
@@ -301,84 +287,71 @@ const SingleBox: React.FC<SingleBoxProps> = ({
           <button
             id={`${id}-remove-file-btn`}
             type="button"
-            onClick={handleRemoveFile}
-            className="p-1 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 rounded-full transition cursor-pointer"
-            title="Dismiss file tag"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-
-      {/* Toast Alert Banner for Rejection or Status */}
-      {toastMessage && (
-        <div
-          id={`${id}-toast-alert`}
-          className="px-4 py-2 bg-amber-50 dark:bg-amber-950/70 border-b border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 text-xs flex items-center justify-between gap-2 animate-in fade-in slide-in-from-top-1 duration-150"
-        >
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-            <span>{toastMessage}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setToastMessage(null)}
-            className="p-0.5 hover:bg-amber-100 dark:hover:bg-amber-900 rounded text-amber-700 dark:text-amber-300 cursor-pointer"
+            onClick={() => onFileChange(null)}
+            className="p-0.5 text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 rounded-xs cursor-pointer"
+            title="Remove attachment"
           >
             <X className="w-3 h-3" />
           </button>
         </div>
       )}
 
-      {/* Text Area & Drop Zone */}
-      <div className="relative flex-1 min-h-[220px] sm:min-h-[260px]">
+      {/* Inline Toast Notification Banner */}
+      {toastMessage && (
+        <div
+          id={`${id}-toast-alert`}
+          className="px-2.5 py-1 bg-zinc-100 dark:bg-zinc-800 border-b border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs flex items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-1.5">
+            <AlertTriangle className="w-3 h-3 text-amber-500 shrink-0" />
+            <span className="font-mono text-[11px]">{toastMessage}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setToastMessage(null)}
+            className="p-0.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+          >
+            <X className="w-2.5 h-2.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Editor Textarea */}
+      <div className="relative flex-1 min-h-[180px] sm:min-h-[220px]">
         <textarea
           id={`${id}-textarea`}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full h-full p-4 font-mono text-xs sm:text-sm text-neutral-900 dark:text-neutral-100 bg-transparent border-none resize-y outline-none placeholder:text-neutral-400 dark:placeholder:text-neutral-500 leading-relaxed"
+          className="w-full h-full p-2.5 font-mono text-[12px] leading-5 text-zinc-900 dark:text-zinc-100 bg-transparent border-none resize-y outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
           spellCheck={false}
         />
 
-        {/* Active Drag-and-Drop Overlay */}
+        {/* Drop Overlay */}
         {isDragging && (
           <div
             id={`${id}-drop-overlay`}
-            className="absolute inset-0 bg-emerald-50/95 dark:bg-neutral-900/95 backdrop-blur-xs flex flex-col items-center justify-center border-2 border-dashed border-emerald-500 dark:border-emerald-400 rounded-lg pointer-events-none z-20 transition-all"
+            className="absolute inset-0 bg-zinc-100/90 dark:bg-zinc-900/90 flex flex-col items-center justify-center border-2 border-dashed border-zinc-400 dark:border-zinc-600 rounded-sm pointer-events-none z-20"
           >
-            <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-3 shadow-sm animate-bounce">
-              <UploadCloud className="w-7 h-7" />
-            </div>
-            <p className="text-sm sm:text-base font-bold text-emerald-800 dark:text-emerald-200">
+            <UploadCloud className="w-6 h-6 text-zinc-700 dark:text-zinc-300 mb-1" />
+            <p className="text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200">
               Drop your file here
-            </p>
-            <p className="text-xs text-emerald-600/80 dark:text-emerald-400/80 mt-1 font-medium">
-              Accepts plain text, JSON, markdown, and code files
             </p>
           </div>
         )}
       </div>
 
-      {/* Bottom Status Bar: Line Count & Character Count */}
+      {/* Bottom Status Bar */}
       <div
         id={`${id}-footer`}
-        className="flex items-center justify-between px-4 py-2 bg-neutral-50 dark:bg-neutral-850/80 border-t border-neutral-100 dark:border-neutral-800 text-[11px] text-neutral-500 dark:text-neutral-400 font-mono select-none"
+        className="flex items-center justify-between px-2.5 py-1 bg-zinc-50 dark:bg-zinc-850/60 border-t border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono select-none"
       >
-        <div className="flex items-center gap-3">
-          <span>
-            {lineCount.toLocaleString()} {lineCount === 1 ? 'line' : 'lines'}
-          </span>
-          <span className="text-neutral-300 dark:text-neutral-700">•</span>
-          <span>
-            {wordCount.toLocaleString()} {wordCount === 1 ? 'word' : 'words'}
-          </span>
-        </div>
-        <div>
-          <span>
-            {charCount.toLocaleString()} {charCount === 1 ? 'char' : 'chars'}
-          </span>
-        </div>
+        <span>
+          {lineCount.toLocaleString()} {lineCount === 1 ? 'line' : 'lines'}
+        </span>
+        <span>
+          {charCount.toLocaleString()} chars
+        </span>
       </div>
     </div>
   );
@@ -399,29 +372,29 @@ export const TextInputArea: React.FC<TextInputAreaProps> = ({
   onToggleCollapse,
 }) => {
   return (
-    <div id="text-input-section" className="space-y-2">
+    <div id="text-input-section" className="space-y-1.5">
       {onToggleCollapse && (
-        <div className="flex items-center justify-between px-1">
-          <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-            Input Text Comparison
+        <div className="flex items-center justify-between px-0.5">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+            Source Panels
           </span>
           <button
             id="toggle-input-collapse-btn"
             type="button"
             onClick={onToggleCollapse}
-            className="text-xs text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200 underline cursor-pointer"
+            className="text-[11px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 underline cursor-pointer"
           >
-            {isCollapsed ? 'Show Input Panels' : 'Hide Input Panels'}
+            {isCollapsed ? 'Expand Panels' : 'Collapse Panels'}
           </button>
         </div>
       )}
 
       {!isCollapsed && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           <SingleBox
             id="original-input"
-            title="Original Text"
-            placeholder="Paste original text here or drag & drop a file..."
+            title="Original"
+            placeholder="Paste original text or drop a file..."
             value={originalText}
             onChange={onOriginalChange}
             onClear={onClearOriginal}
@@ -432,8 +405,8 @@ export const TextInputArea: React.FC<TextInputAreaProps> = ({
 
           <SingleBox
             id="modified-input"
-            title="Modified Text"
-            placeholder="Paste changed text here or drag & drop a file..."
+            title="Modified"
+            placeholder="Paste modified text or drop a file..."
             value={modifiedText}
             onChange={onModifiedChange}
             onClear={onClearModified}

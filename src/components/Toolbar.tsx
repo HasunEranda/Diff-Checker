@@ -10,7 +10,7 @@ import {
   Maximize2,
   Minimize2,
 } from 'lucide-react';
-import { ViewMode, DiffGranularity, DiffStats, DiffOptions } from '../types';
+import { ViewMode, DiffStats, DiffOptions } from '../types';
 
 interface ToolbarProps {
   viewMode: ViewMode;
@@ -50,15 +50,15 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   return (
     <div
       id="diff-toolbar"
-      className="bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 px-4 sm:px-6 lg:px-8 py-3 transition-colors"
+      className="bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800 px-2.5 py-1.5 rounded-sm transition-colors text-xs"
     >
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-3">
-        {/* Left Side: View Mode Toggle & Granularity */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Left Side: View Mode & Differential Options */}
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           {/* View Mode Segmented Control */}
           <div
             id="view-mode-toggle-group"
-            className="inline-flex p-1 bg-neutral-100 dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700/60"
+            className="inline-flex p-0.5 bg-zinc-100 dark:bg-zinc-800 rounded-sm border border-zinc-200 dark:border-zinc-700/80"
             role="group"
             aria-label="Diff view format"
           >
@@ -66,23 +66,23 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               id="split-view-tab"
               type="button"
               onClick={() => onViewModeChange('split')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-xs transition-colors cursor-pointer ${
                 viewMode === 'split'
-                  ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-xs'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs font-semibold'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
               <Columns2 className="w-3.5 h-3.5" />
-              <span>Side-by-Side (Split)</span>
+              <span>Split</span>
             </button>
             <button
               id="unified-view-tab"
               type="button"
               onClick={() => onViewModeChange('unified')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-2 py-0.5 text-xs font-medium rounded-xs transition-colors cursor-pointer ${
                 viewMode === 'unified'
-                  ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-xs'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white'
+                  ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs font-semibold'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -90,95 +90,87 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             </button>
           </div>
 
-          <div className="h-5 w-px bg-neutral-200 dark:bg-neutral-800 hidden sm:block" />
+          <div className="h-3.5 w-px bg-zinc-300 dark:bg-zinc-800 hidden sm:block" />
 
           {/* Granularity Mode */}
-          <div className="inline-flex p-1 bg-neutral-100 dark:bg-neutral-800 rounded-lg border border-neutral-200 dark:border-neutral-700/60 text-xs">
+          <div className="inline-flex p-0.5 bg-zinc-100 dark:bg-zinc-800 rounded-sm border border-zinc-200 dark:border-zinc-700/80">
             <button
               id="granularity-lines-btn"
               type="button"
               onClick={() => onOptionsChange({ ...options, granularity: 'lines' })}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-xs font-medium transition-colors cursor-pointer ${
                 options.granularity === 'lines'
-                  ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-xs font-semibold'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
+                  ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs font-semibold'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
-              title="Diff line-by-line"
+              title="Compare lines only"
             >
-              <AlignLeft className="w-3.5 h-3.5" />
+              <AlignLeft className="w-3 h-3" />
               <span>Lines</span>
             </button>
             <button
               id="granularity-words-btn"
               type="button"
               onClick={() => onOptionsChange({ ...options, granularity: 'words' })}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-xs font-medium transition-colors cursor-pointer ${
                 options.granularity === 'words'
-                  ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-xs font-semibold'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
+                  ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-2xs font-semibold'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
-              title="Highlight changed words inside lines"
+              title="Compare with word-level differences"
             >
-              <Type className="w-3.5 h-3.5" />
+              <Type className="w-3 h-3" />
               <span>Words</span>
             </button>
           </div>
 
-          {/* Options Toggles */}
-          <label
-            htmlFor="ignore-whitespace-checkbox"
-            className="inline-flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer select-none hover:text-neutral-900 dark:hover:text-neutral-200"
-          >
-            <input
-              id="ignore-whitespace-checkbox"
-              type="checkbox"
-              checked={options.ignoreWhitespace}
-              onChange={(e) => onOptionsChange({ ...options, ignoreWhitespace: e.target.checked })}
-              className="w-3.5 h-3.5 text-emerald-600 rounded border-neutral-300 dark:border-neutral-700 focus:ring-emerald-500 cursor-pointer"
-            />
-            <span>Ignore Whitespace</span>
-          </label>
+          {/* Diff Filters */}
+          <div className="flex items-center gap-2 text-xs">
+            <label
+              htmlFor="ignore-whitespace-checkbox"
+              className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-400 cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200"
+            >
+              <input
+                id="ignore-whitespace-checkbox"
+                type="checkbox"
+                checked={options.ignoreWhitespace}
+                onChange={(e) => onOptionsChange({ ...options, ignoreWhitespace: e.target.checked })}
+                className="w-3 h-3 text-zinc-900 dark:text-zinc-100 rounded-xs border-zinc-300 dark:border-zinc-700 cursor-pointer"
+              />
+              <span>Ignore WS</span>
+            </label>
 
-          <label
-            htmlFor="ignore-case-checkbox"
-            className="inline-flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer select-none hover:text-neutral-900 dark:hover:text-neutral-200"
-          >
-            <input
-              id="ignore-case-checkbox"
-              type="checkbox"
-              checked={options.ignoreCase}
-              onChange={(e) => onOptionsChange({ ...options, ignoreCase: e.target.checked })}
-              className="w-3.5 h-3.5 text-emerald-600 rounded border-neutral-300 dark:border-neutral-700 focus:ring-emerald-500 cursor-pointer"
-            />
-            <span>Ignore Case</span>
-          </label>
+            <label
+              htmlFor="ignore-case-checkbox"
+              className="inline-flex items-center gap-1 text-zinc-600 dark:text-zinc-400 cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200"
+            >
+              <input
+                id="ignore-case-checkbox"
+                type="checkbox"
+                checked={options.ignoreCase}
+                onChange={(e) => onOptionsChange({ ...options, ignoreCase: e.target.checked })}
+                className="w-3 h-3 text-zinc-900 dark:text-zinc-100 rounded-xs border-zinc-300 dark:border-zinc-700 cursor-pointer"
+              />
+              <span>Ignore Case</span>
+            </label>
+          </div>
         </div>
 
-        {/* Right Side: Summary Pill and Output Utilities */}
-        <div className="flex items-center gap-2 sm:gap-3 justify-between md:justify-end">
-          {/* Summary Pill */}
+        {/* Right Side: Diff summary & Layout utilities */}
+        <div className="flex items-center gap-2 ml-auto">
+          {/* Git-style diff stats (+X, -Y) */}
           {stats && (
             <div
               id="diff-summary-pill"
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700"
+              className="inline-flex items-center gap-2 px-2 py-0.5 rounded-sm text-xs font-mono bg-zinc-50 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700"
             >
-              <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                +{stats.additions} additions
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                +{stats.additions}
               </span>
-              <span className="text-neutral-300 dark:text-neutral-700">•</span>
-              <span className="inline-flex items-center gap-1 text-rose-700 dark:text-rose-400 font-semibold">
-                <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-                -{stats.deletions} deletions
+              <span className="text-zinc-300 dark:text-zinc-600">/</span>
+              <span className="text-rose-600 dark:text-rose-400 font-semibold">
+                -{stats.deletions}
               </span>
-              {stats.charDifference !== 0 && (
-                <>
-                  <span className="text-neutral-300 dark:text-neutral-700">•</span>
-                  <span className="text-neutral-500 dark:text-neutral-400">
-                    {stats.charDifference > 0 ? `+${stats.charDifference}` : stats.charDifference} chars
-                  </span>
-                </>
-              )}
             </div>
           )}
 
@@ -187,15 +179,15 @@ export const Toolbar: React.FC<ToolbarProps> = ({
             id="toggle-word-wrap-btn"
             type="button"
             onClick={onToggleWordWrap}
-            className={`p-1.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer ${
+            className={`px-2 py-1 rounded-sm border text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
               wordWrap
-                ? 'bg-neutral-200 dark:bg-neutral-700 text-neutral-900 dark:text-white border-neutral-300 dark:border-neutral-600'
-                : 'bg-neutral-50 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100'
+                ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-white border-zinc-400 dark:border-zinc-600'
+                : 'bg-zinc-50 dark:bg-zinc-850 text-zinc-600 dark:text-zinc-400 border-zinc-300 dark:border-zinc-700/80 hover:bg-zinc-100 dark:hover:bg-zinc-800'
             }`}
             title="Toggle word wrapping"
           >
-            <WrapText className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Wrap</span>
+            <WrapText className="w-3 h-3" />
+            <span className="hidden md:inline">Wrap</span>
           </button>
 
           {/* Fullscreen Toggle */}
@@ -204,24 +196,24 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               id="toggle-fullscreen-btn"
               type="button"
               onClick={onToggleFullscreen}
-              className={`p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-sm border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 isFullscreen
-                  ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 border-transparent shadow-xs'
-                  : 'bg-neutral-50 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-700'
+                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border-transparent'
+                  : 'bg-zinc-50 dark:bg-zinc-850 text-zinc-700 dark:text-zinc-300 border-zinc-300 dark:border-zinc-700/80 hover:bg-zinc-100 dark:hover:bg-zinc-800'
               }`}
-              title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Expand to Fullscreen'}
+              title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Expand Fullscreen'}
             >
               {isFullscreen ? (
                 <>
-                  <Minimize2 className="w-3.5 h-3.5 text-amber-400 dark:text-amber-600" />
-                  <span className="font-semibold">Exit Fullscreen</span>
-                  <kbd className="hidden md:inline-block px-1 text-[10px] font-mono bg-neutral-800 dark:bg-neutral-200 rounded text-neutral-300 dark:text-neutral-700">
+                  <Minimize2 className="w-3 h-3" />
+                  <span>Exit Fullscreen</span>
+                  <kbd className="hidden lg:inline-block px-1 text-[9px] font-mono bg-zinc-800 dark:bg-zinc-200 rounded-xs text-zinc-300 dark:text-zinc-800">
                     Esc
                   </kbd>
                 </>
               ) : (
                 <>
-                  <Maximize2 className="w-3.5 h-3.5" />
+                  <Maximize2 className="w-3 h-3" />
                   <span className="hidden sm:inline">Fullscreen</span>
                 </>
               )}
@@ -234,18 +226,18 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               id="copy-patch-btn"
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg text-neutral-700 dark:text-neutral-300 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700 transition cursor-pointer"
-              title="Copy standard unified diff patch"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-850 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-700/80 transition-colors cursor-pointer"
+              title="Copy unified diff patch"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-600 font-semibold">Copied Patch</span>
+                  <Check className="w-3 h-3 text-emerald-600" />
+                  <span className="text-emerald-600 font-medium">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Export Patch</span>
+                  <Copy className="w-3 h-3" />
+                  <span className="hidden sm:inline">Copy Patch</span>
                 </>
               )}
             </button>

@@ -6,7 +6,7 @@ import {
   Moon,
   Sun,
   BookOpen,
-  ArrowUpDown,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { SamplePreset } from '../types';
 import { SAMPLE_PRESETS } from '../data/samples';
@@ -46,54 +46,43 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header
       id="app-header"
-      className="bg-white dark:bg-neutral-900 border-b border-neutral-200 dark:border-neutral-800 sticky top-0 z-30 transition-colors shadow-xs"
+      className="h-10 bg-white dark:bg-zinc-900 border-b border-zinc-300 dark:border-zinc-800 sticky top-0 z-30 flex items-center select-none"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        {/* Title and Logo */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-neutral-900 dark:bg-emerald-600 text-white flex items-center justify-center shadow-xs">
-            <FileDiff className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 tracking-tight">
-                Text Diff Checker
-              </h1>
-              <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
-                v2.0
-              </span>
-            </div>
-            <p className="text-xs text-neutral-500 dark:text-neutral-400 hidden sm:block">
-              Compare text, code, and files with side-by-side precision
-            </p>
-          </div>
-        </div>
-
-        {/* Action Controls */}
+      <div className="w-full px-2 sm:px-3 flex items-center justify-between gap-2">
+        {/* Left: Brand & Primary Controls */}
         <div className="flex items-center gap-2 sm:gap-3">
+          {/* Logo & Title */}
+          <div className="flex items-center gap-1.5 text-zinc-900 dark:text-zinc-100">
+            <FileDiff className="w-4 h-4 text-zinc-700 dark:text-zinc-300 shrink-0" />
+            <span className="text-xs font-semibold font-mono tracking-tight">
+              diff-checker
+            </span>
+          </div>
+
+          <div className="h-3.5 w-px bg-zinc-300 dark:bg-zinc-800 hidden xs:block" />
+
           {/* Sample Preset Dropdown */}
           <div className="relative" ref={sampleMenuRef}>
             <button
               id="load-sample-btn"
               type="button"
               onClick={() => setShowSampleMenu((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-neutral-700 dark:text-neutral-200 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 transition cursor-pointer"
-              title="Load predefined text samples to test"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800/80 hover:bg-zinc-100 dark:hover:bg-zinc-750 border border-zinc-300 dark:border-zinc-700/80 transition-colors cursor-pointer"
+              title="Load sample presets"
             >
-              <BookOpen className="w-4 h-4 text-neutral-500 dark:text-neutral-400" />
-              <span className="hidden sm:inline">Load Sample</span>
-              <span className="sm:hidden">Sample</span>
+              <BookOpen className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
+              <span className="hidden sm:inline">Samples</span>
             </button>
 
             {showSampleMenu && (
               <div
                 id="sample-menu-dropdown"
-                className="absolute right-0 mt-2 w-72 sm:w-80 bg-white dark:bg-neutral-900 rounded-xl shadow-xl border border-neutral-200 dark:border-neutral-800 p-2 z-50 animate-in fade-in zoom-in-95 duration-150"
+                className="absolute left-0 mt-1 w-72 bg-white dark:bg-zinc-900 rounded-md border border-zinc-300 dark:border-zinc-800 shadow-lg py-1 z-50 text-xs"
               >
-                <div className="px-3 py-2 border-b border-neutral-100 dark:border-neutral-800 text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">
-                  Select Preset Sample
+                <div className="px-2.5 py-1 text-[10px] font-mono uppercase text-zinc-400 dark:text-zinc-500 tracking-wider border-b border-zinc-200 dark:border-zinc-800">
+                  Preset Samples
                 </div>
-                <div className="py-1 space-y-1">
+                <div className="py-1">
                   {SAMPLE_PRESETS.map((sample) => (
                     <button
                       key={sample.id}
@@ -103,18 +92,18 @@ export const Header: React.FC<HeaderProps> = ({
                         onLoadSample(sample);
                         setShowSampleMenu(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition flex flex-col group cursor-pointer"
+                      className="w-full text-left px-2.5 py-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors flex items-center justify-between cursor-pointer"
                     >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-neutral-900 dark:text-neutral-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
+                      <div className="truncate pr-2">
+                        <span className="font-medium text-zinc-900 dark:text-zinc-100 block truncate">
                           {sample.title}
                         </span>
-                        <span className="text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400">
-                          {sample.category}
+                        <span className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate block">
+                          {sample.description}
                         </span>
                       </div>
-                      <span className="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5 line-clamp-1">
-                        {sample.description}
+                      <span className="text-[10px] font-mono px-1 py-0.5 rounded-sm bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700/60 uppercase shrink-0">
+                        {sample.category}
                       </span>
                     </button>
                   ))}
@@ -129,10 +118,11 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onSwapTexts}
             disabled={!hasInput}
-            className="p-2 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg transition"
-            title="Swap Original and Modified text"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-sm text-zinc-700 dark:text-zinc-300 bg-zinc-50 dark:bg-zinc-800/80 hover:bg-zinc-100 dark:hover:bg-zinc-750 border border-zinc-300 dark:border-zinc-700/80 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            title="Swap Original and Modified"
           >
-            <ArrowUpDown className="w-4 h-4" />
+            <ArrowLeftRight className="w-3 h-3 text-zinc-500 dark:text-zinc-400" />
+            <span className="hidden md:inline">Swap</span>
           </button>
 
           {/* Clear All button */}
@@ -141,36 +131,39 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onClearAll}
             disabled={!hasInput}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg text-rose-700 dark:text-rose-400 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 border border-rose-200 dark:border-rose-900/50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
-            title="Clear all text inputs and reset results"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-sm text-zinc-600 dark:text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 bg-zinc-50 dark:bg-zinc-800/80 hover:bg-zinc-100 dark:hover:bg-zinc-750 border border-zinc-300 dark:border-zinc-700/80 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            title="Clear all inputs"
           >
-            <Trash2 className="w-4 h-4" />
-            <span className="hidden sm:inline">Clear All</span>
+            <Trash2 className="w-3 h-3" />
+            <span className="hidden md:inline">Clear</span>
           </button>
+        </div>
 
+        {/* Right: Theme Toggle & Primary Action */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {/* Dark Mode Toggle */}
           <button
             id="dark-mode-toggle-btn"
             type="button"
             onClick={onToggleDarkMode}
-            className="p-2 text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-lg transition cursor-pointer"
-            title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            className="p-1 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-sm border border-zinc-300 dark:border-zinc-700/80 bg-zinc-50 dark:bg-zinc-800/80 transition-colors cursor-pointer"
+            title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
             aria-label="Toggle dark mode"
           >
-            {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+            {darkMode ? <Sun className="w-3.5 h-3.5 text-zinc-300" /> : <Moon className="w-3.5 h-3.5 text-zinc-600" />}
           </button>
 
-          {/* Primary "Check Diff" button */}
+          {/* Primary Neutral "Check Diff" Button */}
           <button
             id="check-diff-btn"
             type="button"
             onClick={onCheckDiff}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-sm hover:shadow-md transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-sm text-white bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 border border-zinc-700 dark:border-zinc-300 transition-colors cursor-pointer"
             title="Run diff comparison (Ctrl+Enter)"
           >
-            <Play className="w-4 h-4 fill-white" />
-            <span>Check Diff</span>
-            <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-emerald-700/80 rounded border border-emerald-500/50 text-emerald-100">
+            <Play className="w-3 h-3 fill-current" />
+            <span>Compare</span>
+            <kbd className="hidden sm:inline-block px-1 text-[9px] font-mono rounded bg-zinc-800 text-zinc-300 dark:bg-zinc-200 dark:text-zinc-800">
               ⌘↵
             </kbd>
           </button>
