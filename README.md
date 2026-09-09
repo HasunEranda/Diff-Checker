@@ -4,6 +4,8 @@ A developer-focused text and code diff comparison web application built with Rea
 
 ---
 
+![](https://github.com/HasunEranda/Diff-Checker/blob/main/public/UI.png)
+
 ## Features
 
 ### Comparison & Diff Engine
