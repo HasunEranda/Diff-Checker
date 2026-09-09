@@ -7,6 +7,10 @@ import {
   FileCode2,
   AlertTriangle,
   Braces,
+  Edit2,
+  ChevronDown,
+  ChevronUp,
+  ArrowRight,
 } from 'lucide-react';
 import { FileMeta } from '../types';
 import {
@@ -61,7 +65,6 @@ const SingleBox: React.FC<SingleBoxProps> = ({
   const dragCounter = useRef(0);
   const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Auto-dismissing error/alert
   const showToast = useCallback((msg: string) => {
     if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
     setToastMessage(msg);
@@ -70,7 +73,6 @@ const SingleBox: React.FC<SingleBoxProps> = ({
     }, 3500);
   }, []);
 
-  // Line & Character stats
   const lineCount = value.length === 0 ? 0 : value.split(/\r\n|\r|\n/).length;
   const charCount = value.length;
 
@@ -160,29 +162,28 @@ const SingleBox: React.FC<SingleBoxProps> = ({
   return (
     <div
       id={`${id}-wrapper`}
-      className={`relative flex flex-col flex-1 bg-white dark:bg-zinc-900 rounded-sm border transition-colors overflow-hidden ${
+      className={`relative flex flex-col flex-1 bg-[#090d13] rounded-md border transition-colors overflow-hidden ${
         isDragging
-          ? 'border-zinc-500 bg-zinc-50 dark:bg-zinc-800'
-          : 'border-zinc-300 dark:border-zinc-800'
+          ? 'border-blue-500/60 bg-[#0d1117]'
+          : 'border-[#30363d]'
       }`}
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      {/* Box Header - 32px height, dense developer UI */}
-      <div className="flex items-center justify-between px-2.5 py-1 bg-zinc-50 dark:bg-zinc-850 border-b border-zinc-300 dark:border-zinc-800 text-xs select-none">
+      {/* Box Header - h-8 (32px) clean developer UI */}
+      <div className="flex items-center justify-between px-3 py-1.5 bg-[#161b22] border-b border-[#30363d] text-xs select-none">
         <div className="flex items-center gap-2">
           <span
-            className={`w-2 h-2 rounded-xs ${
+            className={`w-2 h-2 rounded-full ${
               colorBadge === 'rose' ? 'bg-rose-500' : 'bg-emerald-500'
             }`}
           />
-          <span className="font-semibold font-mono text-zinc-800 dark:text-zinc-200">
+          <span className="font-semibold font-mono text-zinc-200">
             {title}
           </span>
 
-          {/* Upload File button */}
           <input
             type="file"
             ref={fileInputRef}
@@ -199,54 +200,50 @@ const SingleBox: React.FC<SingleBoxProps> = ({
             id={`${id}-upload-file-btn`}
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-mono text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700/80 rounded-xs cursor-pointer transition-colors"
+            className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono text-zinc-400 hover:text-zinc-200 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md cursor-pointer transition-colors"
             title="Upload file"
           >
-            <UploadCloud className="w-3 h-3 text-zinc-500" />
+            <UploadCloud className="w-3 h-3 text-zinc-400" />
             <span>Open File</span>
           </button>
         </div>
 
-        {/* Action Tools */}
-        <div className="flex items-center gap-1">
-          {/* Format JSON */}
+        <div className="flex items-center gap-1.5">
           {isCurrentTextJson && (
             <button
               id={`${id}-format-json-btn`}
               type="button"
               onClick={handleFormatJson}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-mono text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700/80 rounded-xs cursor-pointer transition-colors"
+              className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono text-zinc-400 hover:text-zinc-200 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md cursor-pointer transition-colors"
               title="Prettify JSON"
             >
-              <Braces className="w-2.5 h-2.5 text-zinc-500" />
+              <Braces className="w-3 h-3 text-zinc-400" />
               <span className="hidden sm:inline">Format</span>
             </button>
           )}
 
-          {/* Copy Button */}
           {value.length > 0 && (
             <button
               id={`${id}-copy-btn`}
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-mono text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700/80 rounded-xs cursor-pointer transition-colors"
-              title="Copy"
+              className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-mono text-zinc-400 hover:text-zinc-200 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md cursor-pointer transition-colors"
+              title="Copy text"
             >
               {copied ? (
                 <>
-                  <Check className="w-2.5 h-2.5 text-emerald-600" />
-                  <span className="text-emerald-600">Copied</span>
+                  <Check className="w-3 h-3 text-emerald-400" />
+                  <span className="text-emerald-400">Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-2.5 h-2.5 text-zinc-500" />
+                  <Copy className="w-3 h-3 text-zinc-400" />
                   <span className="hidden sm:inline">Copy</span>
                 </>
               )}
             </button>
           )}
 
-          {/* Clear Button */}
           {value.length > 0 && (
             <button
               id={`${id}-clear-btn`}
@@ -255,7 +252,7 @@ const SingleBox: React.FC<SingleBoxProps> = ({
                 onClear();
                 onFileChange(null);
               }}
-              className="p-1 text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-xs cursor-pointer transition-colors"
+              className="p-1 text-zinc-400 hover:text-rose-400 rounded-md cursor-pointer transition-colors"
               title="Clear input"
             >
               <X className="w-3 h-3" />
@@ -264,22 +261,22 @@ const SingleBox: React.FC<SingleBoxProps> = ({
         </div>
       </div>
 
-      {/* File Pill Tag */}
+      {/* File meta strip if file attached */}
       {fileMeta && (
         <div
           id={`${id}-file-pill`}
-          className="px-2.5 py-1 bg-zinc-100 dark:bg-zinc-850 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] font-mono"
+          className="px-3 py-1 bg-[#161b22]/70 border-b border-[#30363d] flex items-center justify-between text-[11px] font-mono text-zinc-300"
         >
           <div className="flex items-center gap-1.5 overflow-hidden">
-            <FileCode2 className="w-3 h-3 text-zinc-500 shrink-0" />
-            <span className="font-medium text-zinc-800 dark:text-zinc-200 truncate max-w-[220px]">
+            <FileCode2 className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+            <span className="font-medium text-zinc-200 truncate max-w-[200px]">
               {fileMeta.name}
             </span>
-            <span className="text-zinc-400 dark:text-zinc-500">
+            <span className="text-zinc-500">
               ({fileMeta.formattedSize})
             </span>
             {fileMeta.isJson && (
-              <span className="px-1 py-0.2 rounded-xs bg-zinc-200 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300 text-[10px] uppercase">
+              <span className="px-1.5 py-0.2 rounded bg-[#21262d] text-zinc-300 text-[10px] uppercase">
                 JSON
               </span>
             )}
@@ -288,7 +285,7 @@ const SingleBox: React.FC<SingleBoxProps> = ({
             id={`${id}-remove-file-btn`}
             type="button"
             onClick={() => onFileChange(null)}
-            className="p-0.5 text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 rounded-xs cursor-pointer"
+            className="p-0.5 text-zinc-400 hover:text-zinc-200 rounded cursor-pointer"
             title="Remove attachment"
           >
             <X className="w-3 h-3" />
@@ -296,55 +293,55 @@ const SingleBox: React.FC<SingleBoxProps> = ({
         </div>
       )}
 
-      {/* Inline Toast Notification Banner */}
+      {/* Inline Toast Banner */}
       {toastMessage && (
         <div
           id={`${id}-toast-alert`}
-          className="px-2.5 py-1 bg-zinc-100 dark:bg-zinc-800 border-b border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs flex items-center justify-between gap-2"
+          className="px-3 py-1.5 bg-[#161b22] border-b border-[#30363d] text-zinc-200 text-xs flex items-center justify-between gap-2"
         >
           <div className="flex items-center gap-1.5">
-            <AlertTriangle className="w-3 h-3 text-amber-500 shrink-0" />
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
             <span className="font-mono text-[11px]">{toastMessage}</span>
           </div>
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="p-0.5 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
+            className="p-0.5 text-zinc-400 hover:text-zinc-200 cursor-pointer"
           >
-            <X className="w-2.5 h-2.5" />
+            <X className="w-3 h-3" />
           </button>
         </div>
       )}
 
-      {/* Editor Textarea */}
-      <div className="relative flex-1 min-h-[180px] sm:min-h-[220px]">
+      {/* Textarea Editor */}
+      <div className="relative flex-1 min-h-[160px] sm:min-h-[190px]">
         <textarea
           id={`${id}-textarea`}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full h-full p-2.5 font-mono text-[12px] leading-5 text-zinc-900 dark:text-zinc-100 bg-transparent border-none resize-y outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-600"
+          className="w-full h-full p-3 font-mono text-xs leading-5 text-zinc-300 bg-[#090d13] border-none resize-y outline-none focus:ring-1 focus:ring-blue-500/50 rounded-b-md placeholder:text-zinc-600"
           spellCheck={false}
         />
 
-        {/* Drop Overlay */}
+        {/* Subtle Dashed Drag-and-Drop Overlay */}
         {isDragging && (
           <div
             id={`${id}-drop-overlay`}
-            className="absolute inset-0 bg-zinc-100/90 dark:bg-zinc-900/90 flex flex-col items-center justify-center border-2 border-dashed border-zinc-400 dark:border-zinc-600 rounded-sm pointer-events-none z-20"
+            className="absolute inset-0 bg-[#0d1117]/95 flex flex-col items-center justify-center border-2 border-dashed border-blue-500/60 rounded-b-md pointer-events-none z-20"
           >
-            <UploadCloud className="w-6 h-6 text-zinc-700 dark:text-zinc-300 mb-1" />
-            <p className="text-xs font-mono font-semibold text-zinc-800 dark:text-zinc-200">
-              Drop your file here
+            <UploadCloud className="w-6 h-6 text-blue-400 mb-1" />
+            <p className="text-xs font-mono font-medium text-zinc-200">
+              Drop text or code file to load
             </p>
           </div>
         )}
       </div>
 
-      {/* Bottom Status Bar */}
+      {/* Bottom Status Info */}
       <div
         id={`${id}-footer`}
-        className="flex items-center justify-between px-2.5 py-1 bg-zinc-50 dark:bg-zinc-850/60 border-t border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono select-none"
+        className="flex items-center justify-between px-3 py-1 bg-[#161b22] border-t border-[#30363d] text-[11px] text-zinc-500 font-mono select-none"
       >
         <span>
           {lineCount.toLocaleString()} {lineCount === 1 ? 'line' : 'lines'}
@@ -371,51 +368,104 @@ export const TextInputArea: React.FC<TextInputAreaProps> = ({
   isCollapsed = false,
   onToggleCollapse,
 }) => {
+  const origLineCount = originalText.length === 0 ? 0 : originalText.split(/\r\n|\r|\n/).length;
+  const modLineCount = modifiedText.length === 0 ? 0 : modifiedText.split(/\r\n|\r|\n/).length;
+
+  const origName = originalFile?.name || 'Original';
+  const modName = modifiedFile?.name || 'Modified';
+
   return (
-    <div id="text-input-section" className="space-y-1.5">
-      {onToggleCollapse && (
-        <div className="flex items-center justify-between px-0.5">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-            Source Panels
-          </span>
-          <button
-            id="toggle-input-collapse-btn"
-            type="button"
-            onClick={onToggleCollapse}
-            className="text-[11px] font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200 underline cursor-pointer"
-          >
-            {isCollapsed ? 'Expand Panels' : 'Collapse Panels'}
-          </button>
+    <section id="source-input-accordion" className="shrink-0 select-none">
+      {/* Smart Accordion Header / Collapsed Bar */}
+      {isCollapsed ? (
+        <div
+          id="source-files-collapsed-bar"
+          className="h-9 px-4 bg-[#161b22] border-b border-[#30363d] flex items-center justify-between text-xs font-mono transition-colors"
+        >
+          {/* Summary: "Source Files: [File 1 name / lines] ➔ [File 2 name / lines]" */}
+          <div className="flex items-center gap-2 text-zinc-400 overflow-hidden">
+            <span className="text-zinc-500 font-semibold hidden sm:inline">
+              Source Files:
+            </span>
+            <div className="flex items-center gap-1.5 truncate">
+              <span className="px-1.5 py-0.5 rounded bg-[#0d1117] border border-[#30363d] text-zinc-300 truncate max-w-[180px]">
+                {origName} <span className="text-zinc-500">({origLineCount}L)</span>
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+              <span className="px-1.5 py-0.5 rounded bg-[#0d1117] border border-[#30363d] text-zinc-300 truncate max-w-[180px]">
+                {modName} <span className="text-zinc-500">({modLineCount}L)</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Secondary "Edit Source" button */}
+          {onToggleCollapse && (
+            <button
+              id="edit-source-btn"
+              type="button"
+              onClick={onToggleCollapse}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-zinc-300 hover:text-white bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md transition-colors cursor-pointer shrink-0 ml-2"
+              title="Expand source editors"
+            >
+              <Edit2 className="w-3 h-3 text-zinc-400" />
+              <span>Edit Source</span>
+              <ChevronDown className="w-3 h-3 text-zinc-400" />
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="bg-[#161b22]/50 border-b border-[#30363d] p-3 space-y-2.5">
+          {/* Header when expanded */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
+              <span className="text-zinc-300 font-semibold">Source Inputs</span>
+              <span className="text-zinc-600">|</span>
+              <span className="text-zinc-500 hidden sm:inline">
+                Paste text or drop code files to compare
+              </span>
+            </div>
+            {onToggleCollapse && (
+              <button
+                id="collapse-source-btn"
+                type="button"
+                onClick={onToggleCollapse}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs text-zinc-400 hover:text-zinc-200 bg-[#21262d] hover:bg-[#30363d] border border-[#30363d] rounded-md transition-colors cursor-pointer"
+                title="Collapse source editors"
+              >
+                <span>Collapse Source</span>
+                <ChevronUp className="w-3 h-3 text-zinc-400" />
+              </button>
+            )}
+          </div>
+
+          {/* Expanded 2-box grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <SingleBox
+              id="original-input"
+              title="Original"
+              placeholder="Paste original code or drop file here..."
+              value={originalText}
+              onChange={onOriginalChange}
+              onClear={onClearOriginal}
+              colorBadge="rose"
+              fileMeta={originalFile}
+              onFileChange={onOriginalFileChange}
+            />
+
+            <SingleBox
+              id="modified-input"
+              title="Modified"
+              placeholder="Paste modified code or drop file here..."
+              value={modifiedText}
+              onChange={onModifiedChange}
+              onClear={onClearModified}
+              colorBadge="emerald"
+              fileMeta={modifiedFile}
+              onFileChange={onModifiedFileChange}
+            />
+          </div>
         </div>
       )}
-
-      {!isCollapsed && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-          <SingleBox
-            id="original-input"
-            title="Original"
-            placeholder="Paste original text or drop a file..."
-            value={originalText}
-            onChange={onOriginalChange}
-            onClear={onClearOriginal}
-            colorBadge="rose"
-            fileMeta={originalFile}
-            onFileChange={onOriginalFileChange}
-          />
-
-          <SingleBox
-            id="modified-input"
-            title="Modified"
-            placeholder="Paste modified text or drop a file..."
-            value={modifiedText}
-            onChange={onModifiedChange}
-            onClear={onClearModified}
-            colorBadge="emerald"
-            fileMeta={modifiedFile}
-            onFileChange={onModifiedFileChange}
-          />
-        </div>
-      )}
-    </div>
+    </section>
   );
 };

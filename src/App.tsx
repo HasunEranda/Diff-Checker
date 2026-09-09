@@ -31,7 +31,7 @@ export default function App() {
       if (saved) return saved === 'dark';
       return window.matchMedia('(prefers-color-scheme: dark)').matches;
     }
-    return false;
+    return true;
   });
 
   // Apply dark class to <html> element
@@ -46,7 +46,7 @@ export default function App() {
     }
   }, [darkMode]);
 
-  // Input states initialized with the first sample preset so users see immediate value
+  // Input states initialized with the first sample preset
   const [originalText, setOriginalText] = useState<string>(SAMPLE_PRESETS[0].original);
   const [modifiedText, setModifiedText] = useState<string>(SAMPLE_PRESETS[0].modified);
   const [originalFile, setOriginalFile] = useState<FileMeta | null>({
@@ -71,9 +71,9 @@ export default function App() {
   });
   const [wordWrap, setWordWrap] = useState<boolean>(true);
 
-  // Status/Trigger states
+  // Status & Smart Accordion state: default to collapsed when diff results exist
   const [hasCompared, setHasCompared] = useState<boolean>(true);
-  const [inputCollapsed, setInputCollapsed] = useState<boolean>(false);
+  const [inputCollapsed, setInputCollapsed] = useState<boolean>(true);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
   // Check if inputs are empty
@@ -99,7 +99,10 @@ export default function App() {
   // Primary Check Diff handler
   const handleCheckDiff = useCallback(() => {
     setHasCompared(true);
-  }, []);
+    if (!bothEmpty) {
+      setInputCollapsed(true);
+    }
+  }, [bothEmpty]);
 
   // Keyboard shortcut: Ctrl+Enter or Cmd+Enter to run diff, Esc to exit fullscreen
   useEffect(() => {
@@ -116,13 +119,14 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleCheckDiff, isFullscreen]);
 
-  // Clear All action (empties both boxes and resets comparison)
+  // Clear All action (empties both boxes, expands accordion so user can type)
   const handleClearAll = () => {
     setOriginalText('');
     setModifiedText('');
     setOriginalFile(null);
     setModifiedFile(null);
     setHasCompared(false);
+    setInputCollapsed(false);
   };
 
   // Swap texts action
@@ -142,18 +146,19 @@ export default function App() {
     setModifiedText(sample.modified);
     const isJsonSample = sample.category === 'JSON';
     setOriginalFile({
-      name: `original-${sample.id}.${isJsonSample ? 'json' : 'txt'}`,
+      name: `original-${sample.id}.${isJsonSample ? 'json' : 'ts'}`,
       size: sample.original.length,
       formattedSize: `${sample.original.length} B`,
       isJson: isJsonSample,
     });
     setModifiedFile({
-      name: `modified-${sample.id}.${isJsonSample ? 'json' : 'txt'}`,
+      name: `modified-${sample.id}.${isJsonSample ? 'json' : 'ts'}`,
       size: sample.modified.length,
       formattedSize: `${sample.modified.length} B`,
       isJson: isJsonSample,
     });
     setHasCompared(true);
+    setInputCollapsed(true);
   };
 
   // Copy raw unified patch text
@@ -162,16 +167,17 @@ export default function App() {
     navigator.clipboard.writeText(patch);
   };
 
-  // Compute status bar statistics
+  // Line counts for status bar
   const origLineCount = originalText.length === 0 ? 0 : originalText.split(/\r\n|\r|\n/).length;
   const modLineCount = modifiedText.length === 0 ? 0 : modifiedText.split(/\r\n|\r|\n/).length;
 
   return (
     <div
       id="diffchecker-app"
-      className="min-h-screen flex flex-col bg-zinc-50 dark:bg-zinc-950 font-sans text-zinc-900 dark:text-zinc-100 transition-colors"
+      className="h-screen w-screen flex flex-col bg-[#0d1117] text-zinc-200 overflow-hidden font-sans select-text"
     >
-      {/* Top 40px Compact Toolbar - Hidden in Fullscreen */}
+      {/* 1. Layout & Header Consolidation:
+          Top App Header (h-11, bg-[#0d1117], border-b border-[#30363d]) */}
       {!isFullscreen && (
         <Header
           darkMode={darkMode}
@@ -184,75 +190,66 @@ export default function App() {
         />
       )}
 
-      {/* Fullscreen View Mode */}
+      {/* Diff Action Bar (h-10, bg-[#161b22], border-b border-[#30363d], px-4) */}
+      <Toolbar
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        options={options}
+        onOptionsChange={setOptions}
+        wordWrap={wordWrap}
+        onToggleWordWrap={() => setWordWrap((prev) => !prev)}
+        stats={diffData ? diffData.stats : null}
+        onCopyPatch={handleCopyPatch}
+        hasDiff={Boolean(diffData && diffData.stats.totalChanges > 0)}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
+      />
+
+      {/* Main Content Area */}
       {isFullscreen ? (
-        <div
-          id="fullscreen-diff-view"
-          className="fixed inset-0 z-50 bg-zinc-50 dark:bg-zinc-950 p-2 flex flex-col gap-2 overflow-hidden"
-        >
-          {/* Top Toolbar in Fullscreen with all controls and Exit button */}
-          <Toolbar
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            options={options}
-            onOptionsChange={setOptions}
-            wordWrap={wordWrap}
-            onToggleWordWrap={() => setWordWrap((prev) => !prev)}
-            stats={diffData ? diffData.stats : null}
-            onCopyPatch={handleCopyPatch}
-            hasDiff={Boolean(diffData && diffData.stats.totalChanges > 0)}
-            isFullscreen={true}
-            onToggleFullscreen={() => setIsFullscreen(false)}
-          />
+        /* Fullscreen View: Diff occupies all remaining viewport space */
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#0d1117]">
+          {bothEmpty && (
+            <StatusAlert
+              type="empty"
+              onLoadSample={handleLoadSample}
+              samplePreset={SAMPLE_PRESETS[0]}
+            />
+          )}
 
-          {/* Fullscreen Results Area expanding to fill remaining viewport */}
-          <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-            {bothEmpty && (
-              <StatusAlert
-                type="empty"
-                onLoadSample={handleLoadSample}
-                samplePreset={SAMPLE_PRESETS[0]}
-              />
-            )}
+          {!bothEmpty && isIdentical && (
+            <StatusAlert type="identical" />
+          )}
 
-            {!bothEmpty && isIdentical && (
-              <StatusAlert type="identical" />
-            )}
+          {!bothEmpty && diffData && (
+            <>
+              {viewMode === 'split' && 'rows' in diffData && (
+                <SplitDiffView
+                  rows={diffData.rows}
+                  wordWrap={wordWrap}
+                  isFullscreen={true}
+                />
+              )}
 
-            {!bothEmpty && diffData && (
-              <>
-                {viewMode === 'split' && 'rows' in diffData && (
-                  <SplitDiffView
-                    rows={diffData.rows}
-                    wordWrap={wordWrap}
-                    isFullscreen={true}
-                  />
-                )}
-
-                {viewMode === 'unified' && 'lines' in diffData && (
-                  <UnifiedDiffView
-                    lines={diffData.lines}
-                    wordWrap={wordWrap}
-                    isFullscreen={true}
-                  />
-                )}
-              </>
-            )}
-          </div>
+              {viewMode === 'unified' && 'lines' in diffData && (
+                <UnifiedDiffView
+                  lines={diffData.lines}
+                  wordWrap={wordWrap}
+                  isFullscreen={true}
+                />
+              )}
+            </>
+          )}
         </div>
       ) : (
-        /* Edge-to-Edge Standard View Mode */
-        <main className="flex-1 w-full px-2 sm:px-3 py-2 space-y-2 flex flex-col min-h-0">
-          {/* Input Text Section */}
+        /* Standard View: Smart Collapsible Source Input Accordion + Diff Viewer */
+        <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#0d1117]">
+          {/* 2. Source Input Section (Smart Accordion) */}
           <TextInputArea
             originalText={originalText}
             modifiedText={modifiedText}
-            onOriginalChange={(val) => {
-              setOriginalText(val);
-            }}
-            onModifiedChange={(val) => {
-              setModifiedText(val);
-            }}
+            onOriginalChange={setOriginalText}
+            onModifiedChange={setModifiedText}
             onClearOriginal={() => {
               setOriginalText('');
               setOriginalFile(null);
@@ -265,28 +262,12 @@ export default function App() {
             modifiedFile={modifiedFile}
             onOriginalFileChange={setOriginalFile}
             onModifiedFileChange={setModifiedFile}
-            isCollapsed={inputCollapsed}
+            isCollapsed={inputCollapsed && !bothEmpty}
             onToggleCollapse={() => setInputCollapsed((prev) => !prev)}
           />
 
-          {/* Diff Results Toolbar */}
-          <Toolbar
-            viewMode={viewMode}
-            onViewModeChange={setViewMode}
-            options={options}
-            onOptionsChange={setOptions}
-            wordWrap={wordWrap}
-            onToggleWordWrap={() => setWordWrap((prev) => !prev)}
-            stats={diffData ? diffData.stats : null}
-            onCopyPatch={handleCopyPatch}
-            hasDiff={Boolean(diffData && diffData.stats.totalChanges > 0)}
-            isFullscreen={false}
-            onToggleFullscreen={() => setIsFullscreen(true)}
-          />
-
-          {/* Results / Status Display */}
-          <section id="diff-results-section" className="flex-1 min-h-0 space-y-2">
-            {/* Case 1: Empty inputs */}
+          {/* 3. Diff Viewer & Gutter Polish */}
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#0d1117]">
             {bothEmpty && (
               <StatusAlert
                 type="empty"
@@ -295,12 +276,10 @@ export default function App() {
               />
             )}
 
-            {/* Case 2: Identical inputs */}
             {!bothEmpty && isIdentical && (
               <StatusAlert type="identical" />
             )}
 
-            {/* Case 3: Display Diff Results */}
             {!bothEmpty && diffData && (
               <>
                 {viewMode === 'split' && 'rows' in diffData && (
@@ -320,34 +299,34 @@ export default function App() {
                 )}
               </>
             )}
-          </section>
-        </main>
+          </div>
+        </div>
       )}
 
       {/* 24px Developer Status Bar */}
       <footer
         id="app-statusbar"
-        className="h-6 bg-zinc-100 dark:bg-zinc-900 border-t border-zinc-300 dark:border-zinc-800 text-[11px] font-mono text-zinc-600 dark:text-zinc-400 px-3 flex items-center justify-between select-none z-20 shrink-0"
+        className="h-6 bg-[#161b22] border-t border-[#30363d] text-[11px] font-mono text-zinc-400 px-3 flex items-center justify-between select-none shrink-0 z-20"
       >
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-4 overflow-hidden">
           <span>
             Orig: {origLineCount}L, {originalText.length}C
           </span>
-          <span className="text-zinc-300 dark:text-zinc-700">|</span>
+          <span className="text-[#30363d]">|</span>
           <span>
             Mod: {modLineCount}L, {modifiedText.length}C
           </span>
           {diffData && (
             <>
-              <span className="text-zinc-300 dark:text-zinc-700">|</span>
-              <span className="flex items-center gap-1">
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+              <span className="text-[#30363d]">|</span>
+              <span className="flex items-center gap-1.5">
+                <span className="text-emerald-400 font-medium">
                   +{diffData.stats.additions}
                 </span>
-                <span className="text-rose-600 dark:text-rose-400 font-semibold">
+                <span className="text-rose-400 font-medium">
                   -{diffData.stats.deletions}
                 </span>
-                <span className="text-zinc-400 dark:text-zinc-500 hidden sm:inline">
+                <span className="text-zinc-500 hidden md:inline">
                   ({diffData.stats.totalChanges} {diffData.stats.totalChanges === 1 ? 'change' : 'changes'})
                 </span>
               </span>
@@ -355,9 +334,9 @@ export default function App() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <span className="capitalize">{viewMode}</span>
-          <span className="text-zinc-300 dark:text-zinc-700">|</span>
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="capitalize">{viewMode} Mode</span>
+          <span className="text-[#30363d]">|</span>
           <span>UTF-8</span>
         </div>
       </footer>
