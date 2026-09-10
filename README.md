@@ -77,7 +77,7 @@ The built-in file reader accepts text and code formats while rejecting binary fi
 1. Clone the repository:
    ```bash
    git clone https://github.com/HasunEranda/Diff-Checker.git
-   cd text-diff-checker
+   cd Diff-Checker
    ```
 
 2. Install dependencies:
