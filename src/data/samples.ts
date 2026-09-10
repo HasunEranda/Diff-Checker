@@ -127,5 +127,78 @@ Consequently, this milestone positions our organization for scalable enterprise 
 - Fixed: Dark mode preference now persists reliably across sessions.
 - Added comprehensive audit log viewer for workspace administrators.
 - Removed deprecated legacy XML endpoints (migrated fully to REST/JSON v2).`
+  },
+  {
+    id: 'json-reordered-keys',
+    title: 'JSON Key-Order Reorder Test',
+    category: 'JSON',
+    description: 'Identical JSON data with reordered keys. Toggle "Sort JSON" to eliminate false differences.',
+    original: `{
+  "userId": 1042,
+  "role": "admin",
+  "status": "active",
+  "meta": {
+    "ip": "192.168.1.1",
+    "lastLogin": "2026-09-01T10:00:00Z",
+    "device": "MacBook Pro"
+  },
+  "tags": ["core", "security"]
+}`,
+    modified: `{
+  "status": "active",
+  "userId": 1042,
+  "tags": ["core", "security"],
+  "meta": {
+    "device": "MacBook Pro",
+    "ip": "192.168.1.1",
+    "lastLogin": "2026-09-01T10:00:00Z"
+  },
+  "role": "admin"
+}`
+  },
+  {
+    id: 'scale-stress-test',
+    title: 'Scale Stress Test (3,000+ Lines)',
+    category: 'Scale',
+    description: '3,000+ lines of cluster telemetry data for testing virtualized DOM windowing and background Web Worker diffing.',
+    original: (() => {
+      const lines: string[] = [
+        '// Large Scale Stress Test Configuration & Telemetry Log',
+        '// Demonstrating 60 FPS Virtualized Windowing & Web Worker Diffing',
+        'export const serverClusterConfig = ['
+      ];
+      for (let i = 1; i <= 3000; i++) {
+        if (i % 70 === 0) {
+          lines.push(`  { id: ${i}, node: "cluster-node-${i}", status: "provisioning", cpuUsage: 0.${(i % 50) + 10}, memoryMB: 4096, zone: "us-east-1a" },`);
+        } else if (i % 45 === 0) {
+          lines.push(`  { id: ${i}, node: "cluster-node-${i}", status: "legacy-active", retryCount: 3, latencyMs: 124 },`);
+        } else {
+          lines.push(`  { id: ${i}, node: "cluster-node-${i}", status: "healthy", port: 8080, activeConnections: ${(i * 3) % 500} },`);
+        }
+      }
+      lines.push('];');
+      return lines.join('\n');
+    })(),
+    modified: (() => {
+      const lines: string[] = [
+        '// Large Scale Stress Test Configuration & Telemetry Log',
+        '// Demonstrating 60 FPS Virtualized Windowing & Web Worker Diffing',
+        'export const serverClusterConfig = ['
+      ];
+      for (let i = 1; i <= 3000; i++) {
+        if (i % 70 === 0) {
+          lines.push(`  { id: ${i}, node: "cluster-node-${i}", status: "ready-online", cpuUsage: 0.${(i % 50) + 25}, memoryMB: 8192, zone: "us-east-1a" },`);
+        } else if (i % 45 === 0) {
+          // line removed
+        } else if (i % 120 === 0) {
+          lines.push(`  { id: ${i}, node: "cluster-node-${i}", status: "healthy", port: 8080, activeConnections: ${(i * 3) % 500} },`);
+          lines.push(`  { id: "hotfix-${i}", node: "cluster-node-${i}-replica", status: "promoted", trafficPercent: 100 },`);
+        } else {
+          lines.push(`  { id: ${i}, node: "cluster-node-${i}", status: "healthy", port: 8080, activeConnections: ${(i * 3) % 500} },`);
+        }
+      }
+      lines.push('];');
+      return lines.join('\n');
+    })()
   }
 ];

@@ -43,6 +43,9 @@ export interface DiffOptions {
   granularity: DiffGranularity;
   ignoreWhitespace: boolean;
   ignoreCase: boolean;
+  sortJsonKeys: boolean;
+  showWhitespace: boolean;
+  language: string;
 }
 
 export interface FileMeta {

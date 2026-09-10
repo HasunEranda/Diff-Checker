@@ -18,10 +18,11 @@ import {
 } from './types';
 import { SAMPLE_PRESETS } from './data/samples';
 import {
-  computeSplitDiff,
-  computeUnifiedDiff,
   generateRawPatch,
 } from './utils/diffEngine';
+import { detectLanguage } from './utils/syntaxHighlight';
+import { useDiffWorker } from './hooks/useDiffWorker';
+import { Loader2 } from 'lucide-react';
 
 export default function App() {
   // Theme state
@@ -68,8 +69,21 @@ export default function App() {
     granularity: 'words',
     ignoreWhitespace: false,
     ignoreCase: false,
+    sortJsonKeys: false,
+    showWhitespace: false,
+    language: 'auto',
   });
   const [wordWrap, setWordWrap] = useState<boolean>(true);
+
+  // Detect language automatically based on file names or content
+  const detectedLanguage = useMemo(() => {
+    return detectLanguage(
+      modifiedText || originalText,
+      modifiedFile?.name || originalFile?.name
+    );
+  }, [originalText, modifiedText, originalFile, modifiedFile]);
+
+  const activeLanguage = options.language === 'auto' ? detectedLanguage : options.language;
 
   // Status & Smart Accordion state: default to collapsed when diff results exist
   const [hasCompared, setHasCompared] = useState<boolean>(true);
@@ -81,20 +95,14 @@ export default function App() {
   const bothEmpty = originalText.length === 0 && modifiedText.length === 0;
   const isIdentical = hasInput && originalText === modifiedText;
 
-  // Compute diffs efficiently with useMemo
-  const diffData = useMemo(() => {
-    if (!hasCompared || bothEmpty) {
-      return null;
-    }
-
-    if (viewMode === 'split') {
-      const { rows, stats } = computeSplitDiff(originalText, modifiedText, options);
-      return { rows, stats };
-    } else {
-      const { lines, stats } = computeUnifiedDiff(originalText, modifiedText, options);
-      return { lines, stats };
-    }
-  }, [originalText, modifiedText, viewMode, options, hasCompared, bothEmpty]);
+  // Offload diff computation to background Web Worker
+  const { diffData, isComputing, computeDuration } = useDiffWorker(
+    originalText,
+    modifiedText,
+    viewMode,
+    options,
+    hasCompared
+  );
 
   // Primary Check Diff handler
   const handleCheckDiff = useCallback(() => {
@@ -203,6 +211,9 @@ export default function App() {
         hasDiff={Boolean(diffData && diffData.stats.totalChanges > 0)}
         isFullscreen={isFullscreen}
         onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
+        detectedLanguage={detectedLanguage}
+        isComputing={isComputing}
+        computeDuration={computeDuration}
       />
 
       {/* Main Content Area */}
@@ -221,21 +232,32 @@ export default function App() {
             <StatusAlert type="identical" />
           )}
 
+          {isComputing && !diffData && (
+            <div className="flex-1 flex flex-col items-center justify-center gap-3 text-zinc-400 font-mono text-xs">
+              <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
+              <span>Calculating Myers/LCS diff in background Web Worker...</span>
+            </div>
+          )}
+
           {!bothEmpty && diffData && (
             <>
-              {viewMode === 'split' && 'rows' in diffData && (
+              {viewMode === 'split' && diffData.rows && (
                 <SplitDiffView
                   rows={diffData.rows}
                   wordWrap={wordWrap}
                   isFullscreen={true}
+                  language={activeLanguage}
+                  showWhitespace={options.showWhitespace}
                 />
               )}
 
-              {viewMode === 'unified' && 'lines' in diffData && (
+              {viewMode === 'unified' && diffData.lines && (
                 <UnifiedDiffView
                   lines={diffData.lines}
                   wordWrap={wordWrap}
                   isFullscreen={true}
+                  language={activeLanguage}
+                  showWhitespace={options.showWhitespace}
                 />
               )}
             </>
@@ -280,21 +302,32 @@ export default function App() {
               <StatusAlert type="identical" />
             )}
 
+            {isComputing && !diffData && (
+              <div className="flex-1 flex flex-col items-center justify-center gap-3 text-zinc-400 font-mono text-xs">
+                <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
+                <span>Calculating Myers/LCS diff in background Web Worker...</span>
+              </div>
+            )}
+
             {!bothEmpty && diffData && (
               <>
-                {viewMode === 'split' && 'rows' in diffData && (
+                {viewMode === 'split' && diffData.rows && (
                   <SplitDiffView
                     rows={diffData.rows}
                     wordWrap={wordWrap}
                     isFullscreen={false}
+                    language={activeLanguage}
+                    showWhitespace={options.showWhitespace}
                   />
                 )}
 
-                {viewMode === 'unified' && 'lines' in diffData && (
+                {viewMode === 'unified' && diffData.lines && (
                   <UnifiedDiffView
                     lines={diffData.lines}
                     wordWrap={wordWrap}
                     isFullscreen={false}
+                    language={activeLanguage}
+                    showWhitespace={options.showWhitespace}
                   />
                 )}
               </>
@@ -335,6 +368,24 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
+          {isComputing ? (
+            <span className="text-blue-400 flex items-center gap-1">
+              <Loader2 className="w-3 h-3 animate-spin" /> Worker computing...
+            </span>
+          ) : computeDuration !== null ? (
+            <span className="text-zinc-400" title="Myers/LCS Diff computed via background Web Worker">
+              Worker: {computeDuration}ms
+            </span>
+          ) : (
+            <span className="text-zinc-500">Worker: Standby</span>
+          )}
+          <span className="text-[#30363d]">|</span>
+          <span className="text-emerald-400/90 font-medium hidden sm:inline" title="TanStack Virtual 60 FPS Windowing Active">
+            Virtualized 60fps
+          </span>
+          <span className="text-[#30363d] hidden sm:inline">|</span>
+          <span className="capitalize">{options.language === 'auto' ? `${activeLanguage} (auto)` : activeLanguage}</span>
+          <span className="text-[#30363d]">|</span>
           <span className="capitalize">{viewMode} Mode</span>
           <span className="text-[#30363d]">|</span>
           <span>UTF-8</span>

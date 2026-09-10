@@ -1,16 +1,34 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { UnifiedDiffLine, InlineWordChunk } from '../types';
+import { highlightCodeLine, renderTextWithWhitespace } from '../utils/syntaxHighlight';
 
 interface UnifiedDiffViewProps {
   lines: UnifiedDiffLine[];
   wordWrap: boolean;
   isFullscreen?: boolean;
+  language?: string;
+  showWhitespace?: boolean;
 }
 
 export const UnifiedDiffView: React.FC<UnifiedDiffViewProps> = ({
   lines,
   wordWrap,
+  language = 'auto',
+  showWhitespace = false,
 }) => {
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Virtualized row rendering for 60 FPS performance on 10,000+ lines
+  const rowVirtualizer = useVirtualizer({
+    count: lines.length,
+    getScrollElement: () => scrollContainerRef.current,
+    estimateSize: () => 22,
+    overscan: 12,
+  });
+
+  const virtualItems = rowVirtualizer.getVirtualItems();
+
   const renderContent = (content: string, words?: InlineWordChunk[]) => {
     if (!content && (!words || words.length === 0)) {
       return <span>&nbsp;</span>;
@@ -26,7 +44,7 @@ export const UnifiedDiffView: React.FC<UnifiedDiffViewProps> = ({
                   key={idx}
                   className="bg-rose-500/30 text-rose-200 font-medium rounded-sm px-0.5 inline-block"
                 >
-                  {chunk.text}
+                  {renderTextWithWhitespace(chunk.text, showWhitespace)}
                 </mark>
               );
             }
@@ -36,17 +54,21 @@ export const UnifiedDiffView: React.FC<UnifiedDiffViewProps> = ({
                   key={idx}
                   className="bg-emerald-500/30 text-emerald-200 font-medium rounded-sm px-0.5 inline-block"
                 >
-                  {chunk.text}
+                  {renderTextWithWhitespace(chunk.text, showWhitespace)}
                 </mark>
               );
             }
-            return <span key={idx} className="text-zinc-300">{chunk.text}</span>;
+            return (
+              <span key={idx}>
+                {highlightCodeLine(chunk.text, language, showWhitespace)}
+              </span>
+            );
           })}
         </span>
       );
     }
 
-    return <span className="text-zinc-300">{content}</span>;
+    return highlightCodeLine(content, language, showWhitespace);
   };
 
   return (
@@ -63,21 +85,38 @@ export const UnifiedDiffView: React.FC<UnifiedDiffViewProps> = ({
         </div>
       </div>
 
-      {/* Unified Scroll View */}
+      {/* Unified Virtualized Scroll View */}
       <div
         id="unified-diff-scroll"
+        ref={scrollContainerRef}
         className="flex-1 min-h-0 overflow-y-auto overflow-x-auto font-mono text-xs leading-5 scrollbar-thin focus:outline-none"
         tabIndex={0}
       >
-        <div className="min-w-full inline-block">
-          {lines.map((line) => {
+        <div
+          style={{
+            height: `${rowVirtualizer.getTotalSize()}px`,
+            width: '100%',
+            position: 'relative',
+          }}
+        >
+          {virtualItems.map((virtualRow) => {
+            const line = lines[virtualRow.index];
             const isAdded = line.type === 'added';
             const isRemoved = line.type === 'removed';
 
             return (
               <div
-                key={line.id}
-                className={`flex items-start min-h-[20px] transition-colors ${
+                key={line.id ?? virtualRow.index}
+                data-index={virtualRow.index}
+                ref={rowVirtualizer.measureElement}
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  transform: `translateY(${virtualRow.start}px)`,
+                }}
+                className={`flex items-start min-h-[22px] transition-colors border-b border-[#30363d]/10 ${
                   isAdded
                     ? 'bg-emerald-500/10 text-emerald-300'
                     : isRemoved
@@ -110,7 +149,7 @@ export const UnifiedDiffView: React.FC<UnifiedDiffViewProps> = ({
 
                 {/* Line Content */}
                 <div
-                  className={`py-0 px-2 flex-1 font-mono text-xs leading-5 ${
+                  className={`py-0.5 px-2 flex-1 font-mono text-xs leading-5 overflow-hidden ${
                     wordWrap ? 'whitespace-pre-wrap break-all' : 'whitespace-pre'
                   }`}
                 >

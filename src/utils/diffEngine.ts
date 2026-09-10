@@ -50,6 +50,40 @@ export function computeInlineWordDiff(
 }
 
 /**
+ * Recursively sort all object keys for canonical JSON comparison
+ */
+export function sortJsonObjectKeys(obj: unknown): unknown {
+  if (Array.isArray(obj)) {
+    return obj.map(sortJsonObjectKeys);
+  } else if (obj !== null && typeof obj === 'object') {
+    const sortedObj: Record<string, unknown> = {};
+    const keys = Object.keys(obj as Record<string, unknown>).sort();
+    for (const key of keys) {
+      sortedObj[key] = sortJsonObjectKeys((obj as Record<string, unknown>)[key]);
+    }
+    return sortedObj;
+  }
+  return obj;
+}
+
+/**
+ * Normalizes input text, optionally sorting JSON keys recursively if valid JSON
+ */
+export function normalizeDiffInput(text: string, sortJsonKeys: boolean): string {
+  let normalized = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  if (sortJsonKeys && normalized.trim()) {
+    try {
+      const parsed = JSON.parse(normalized);
+      const sorted = sortJsonObjectKeys(parsed);
+      normalized = JSON.stringify(sorted, null, 2);
+    } catch {
+      // Not valid JSON, leave as is
+    }
+  }
+  return normalized;
+}
+
+/**
  * Computes side-by-side split diff rows
  */
 export function computeSplitDiff(
@@ -57,8 +91,8 @@ export function computeSplitDiff(
   modified: string,
   options: DiffOptions
 ): { rows: SplitDiffRow[]; stats: DiffStats } {
-  const normOriginal = original.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  const normModified = modified.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const normOriginal = normalizeDiffInput(original, options.sortJsonKeys);
+  const normModified = normalizeDiffInput(modified, options.sortJsonKeys);
 
   // Handle completely identical case
   if (normOriginal === normModified) {
@@ -251,8 +285,8 @@ export function computeUnifiedDiff(
   modified: string,
   options: DiffOptions
 ): { lines: UnifiedDiffLine[]; stats: DiffStats } {
-  const normOriginal = original.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  const normModified = modified.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const normOriginal = normalizeDiffInput(original, options.sortJsonKeys);
+  const normModified = normalizeDiffInput(modified, options.sortJsonKeys);
 
   if (normOriginal === normModified) {
     const lines = getLines(normOriginal);
