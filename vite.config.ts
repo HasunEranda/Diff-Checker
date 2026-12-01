@@ -5,6 +5,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: '/Diff-Checker/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
